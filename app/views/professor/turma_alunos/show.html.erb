@@ -196,6 +196,42 @@
     <% end %>
   </div>
 
+  <div class="bg-surface shadow-soft mt-5 rounded-2xl p-4 space-y-4">
+    <div>
+      <p class="text-primary text-lg font-semibold">Atividades individuais</p>
+      <p class="text-muted text-sm leading-relaxed">Crie missões só para este aluno, sem mudar a experiência visual dele na área de missões.</p>
+    </div>
+
+    <div class="grid gap-3 md:grid-cols-3">
+      <%= link_to new_professor_turma_aluno_atividade_path(@turma, @aluno, tipo: 'leitura'), class: "btn-primary inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-semibold" do %>
+        <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+        Criar leitura
+      <% end %>
+
+      <%= link_to new_professor_turma_aluno_atividade_path(@turma, @aluno, tipo: 'foco'), class: "btn-secondary inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-semibold" do %>
+        <i class="fa-solid fa-bullseye" aria-hidden="true"></i>
+        Criar foco
+      <% end %>
+
+      <%= link_to new_professor_turma_aluno_atividade_path(@turma, @aluno, tipo: 'desafio'), class: "btn-secondary inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-semibold" do %>
+        <i class="fa-solid fa-puzzle-piece" aria-hidden="true"></i>
+        Criar desafio
+      <% end %>
+    </div>
+
+    <% if @atividades_individuais.any? %>
+      <div class="space-y-3">
+        <% @atividades_individuais.each do |atividade| %>
+          <%= render 'professor/atividades/atividade_card', atividade: atividade %>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="bg-app border-subtle rounded-2xl border px-4 py-6 text-center">
+        <p class="text-muted text-base">Nenhuma atividade individual criada para este aluno ainda.</p>
+      </div>
+    <% end %>
+  </div>
+
   <div class="bg-surface shadow-soft mt-5 rounded-2xl p-4">
     <p class="text-muted mb-3 text-sm font-semibold">
       <i class="fa-solid fa-envelope" aria-hidden="true"></i> Enviar recado para o aluno

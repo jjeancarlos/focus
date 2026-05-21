@@ -31,3 +31,34 @@ three:
   nivel: 1
   sequencia_dias: 1
   turma: one
+
+four:
+  name: Professora Quatro
+  email_address: four@example.com
+  password_digest: <%= password_digest %>
+  role: professor
+  perfil_acessibilidade: tdh
+  xp_total: 20
+  nivel: 2
+  sequencia_dias: 2
+
+five:
+  name: Aluno Cinco
+  email_address: five@example.com
+  password_digest: <%= password_digest %>
+  role: aluno
+  perfil_acessibilidade: dislexia
+  xp_total: 12
+  nivel: 1
+  sequencia_dias: 2
+  turma: three
+
+six:
+  name: Aluno Sem Turma
+  email_address: six@example.com
+  password_digest: <%= password_digest %>
+  role: aluno
+  perfil_acessibilidade: tdh
+  xp_total: 2
+  nivel: 1
+  sequencia_dias: 0

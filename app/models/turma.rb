@@ -1,6 +1,7 @@
 class Turma < ApplicationRecord
   belongs_to :professor, class_name: "User", foreign_key: :professor_id
   has_many :alunos, class_name: "User", foreign_key: :turma_id
+  has_many :atividades, dependent: :destroy
 
   scope :do_professor, ->(professor) { where(professor_id: professor.id) }
   scope :buscar_por_nome_ou_aluno, ->(termo) do

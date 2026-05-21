@@ -21,6 +21,8 @@ class User < ApplicationRecord
   has_many :sessions, dependent: :destroy
   has_many :tentativas, foreign_key: :aluno_id, dependent: :destroy
   has_many :recados_individuais, class_name: "Recado", foreign_key: :aluno_id, dependent: :nullify
+  has_many :atividades_criadas, class_name: "Atividade", foreign_key: :professor_id, dependent: :nullify
+  has_many :atividades_individuais_recebidas, class_name: "Atividade", foreign_key: :aluno_id, dependent: :nullify
   has_many :atividades, through: :tentativas
   belongs_to :turma, optional: true
   has_one_attached :foto

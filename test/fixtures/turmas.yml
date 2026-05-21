@@ -7,3 +7,8 @@ two:
   nome: Turma B
   invite_token: TURMAB1
   professor: two
+
+three:
+  nome: Turma C
+  invite_token: TURMAC1
+  professor: four

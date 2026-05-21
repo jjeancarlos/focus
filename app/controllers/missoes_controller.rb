@@ -6,8 +6,10 @@ class MissoesController < ApplicationController
   before_action :bloquear_limite_diario!, only: %i[show responder]
 
   def index
+    atividades_disponiveis = Atividade.disponiveis_para(Current.user)
+
     @missoes_por_tipo = Atividade::TIPOS.index_with do |tipo|
-      Atividade.ativas.por_tipo(tipo).exists?
+      atividades_disponiveis.por_tipo(tipo).exists?
     end
     @limite_diario_atingido = Current.user.limite_diario_atingido?
   end
@@ -67,7 +69,7 @@ class MissoesController < ApplicationController
     end
 
     def set_atividade
-      @atividade = @tentativa&.atividade || atividade_em_andamento || Atividade.sorteada_para(@tipo)
+      @atividade = @tentativa&.atividade || atividade_em_andamento || Atividade.sorteada_para(@tipo, aluno: Current.user)
       return if @atividade.present?
 
       redirect_to missoes_path, alert: "Quase lá! Esta missão estará disponível em breve."
@@ -140,7 +142,7 @@ class MissoesController < ApplicationController
       return if session[:missao_atual].blank?
       return if session[:missao_atual]["tipo"] != @tipo
 
-      Atividade.find_by(id: session[:missao_atual]["atividade_id"], tipo: @tipo, ativo: true)
+      Atividade.disponiveis_para(Current.user).find_by(id: session[:missao_atual]["atividade_id"], tipo: @tipo, ativo: true)
     end
 
     def total_perguntas_da_tentativa

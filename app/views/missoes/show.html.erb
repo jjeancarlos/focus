@@ -39,7 +39,8 @@
         </div>
         <p class="text-muted text-sm" data-timer-message>Observe a imagem com calma. As perguntas aparecem quando o tempo acabar.</p>
         <div data-foco-imagem class="bg-surface shadow-soft rounded-2xl p-4">
-          <%= image_tag asset_path(@atividade.imagem_url), class: "w-full rounded-2xl object-cover", style: "max-height: 280px;", alt: "Imagem da missão de foco" %>
+          <% imagem_src = @atividade.imagem_url.to_s.start_with?("http://", "https://") ? @atividade.imagem_url : asset_path(@atividade.imagem_url) %>
+          <%= image_tag imagem_src, class: "w-full rounded-2xl object-cover", style: "max-height: 280px;", alt: "Imagem da missão de foco" %>
         </div>
       </div>
     <% end %>

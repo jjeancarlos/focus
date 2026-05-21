@@ -1,5 +1,6 @@
 leitura:
   tipo: leitura
+  escopo: sistema
   titulo: Leitura teste
   descricao: Treino de leitura com foco em compreensão
   conteudo: Joana levou um livro azul para a escola e leu com a turma.
@@ -11,6 +12,7 @@ leitura:
         - Um livro azul
         - Uma bola vermelha
         - Um caderno verde
+        - Uma mochila amarela
       correta_index: 0
     - id: leitura_2
       enunciado: Onde Joana leu?
@@ -18,30 +20,35 @@ leitura:
         - Na praia
         - Na escola
         - No mercado
+        - No ônibus
       correta_index: 1
   xp_base: 30
   ativo: true
 
 foco:
   tipo: foco
+  escopo: sistema
   titulo: Foco teste
   descricao: Observação e memória visual
   conteudo:
-  imagem_url: https://example.com/foco.jpg
+  imagem_url: foco.jpg
   perguntas:
     - id: foco_1
       tempo_exibicao: 1
+      imagem_url: foco.jpg
       enunciado: O que estava em destaque?
       opcoes:
         - Uma mesa
         - Uma árvore
         - Um carro
+        - Uma bola
       correta_index: 0
   xp_base: 40
   ativo: true
 
 desafio:
   tipo: desafio
+  escopo: sistema
   titulo: Desafio teste
   descricao: Sequência de palavras com imagens
   conteudo: Organize as palavras.
@@ -62,3 +69,4 @@ desafio:
         - ler
   xp_base: 50
   ativo: true
+

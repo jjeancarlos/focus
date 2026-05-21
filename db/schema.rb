@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_20_144151) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_20_151000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -43,18 +43,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_20_144151) do
   end
 
   create_table "atividades", force: :cascade do |t|
+    t.bigint "aluno_id"
     t.boolean "ativo", default: true, null: false
     t.text "conteudo"
     t.datetime "created_at", null: false
     t.text "descricao", null: false
+    t.string "escopo", default: "sistema", null: false
     t.string "imagem_url"
     t.jsonb "perguntas", default: [], null: false
+    t.bigint "professor_id"
     t.string "tipo", null: false
     t.string "titulo", null: false
+    t.bigint "turma_id"
     t.datetime "updated_at", null: false
     t.integer "xp_base", default: 20, null: false
+    t.index ["aluno_id"], name: "index_atividades_on_aluno_id"
     t.index ["ativo"], name: "index_atividades_on_ativo"
+    t.index ["escopo"], name: "index_atividades_on_escopo"
+    t.index ["professor_id"], name: "index_atividades_on_professor_id"
+    t.index ["tipo", "ativo", "escopo"], name: "index_atividades_on_tipo_and_ativo_and_escopo"
     t.index ["tipo"], name: "index_atividades_on_tipo"
+    t.index ["turma_id"], name: "index_atividades_on_turma_id"
   end
 
   create_table "recados", force: :cascade do |t|
@@ -121,8 +130,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_20_144151) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "atividades", "turmas", on_delete: :cascade
+  add_foreign_key "atividades", "users", column: "aluno_id", on_delete: :cascade
+  add_foreign_key "atividades", "users", column: "professor_id", on_delete: :cascade
   add_foreign_key "sessions", "users"
   add_foreign_key "tentativas", "atividades"
   add_foreign_key "tentativas", "users", column: "aluno_id"
-  add_foreign_key "users", "turmas"
+  add_foreign_key "users", "turmas", on_delete: :nullify
 end

@@ -4,6 +4,7 @@ class Professor::TurmasController < ApplicationController
 
   def show
     @alunos = @turma.alunos.order(:name)
+    @atividades_da_turma = Atividade.criadas_por(Current.user).where(escopo: "turma", turma: @turma).order(updated_at: :desc)
   end
 
   def new

@@ -1,0 +1,45 @@
+<div class="bg-app border-subtle rounded-2xl border p-4">
+  <div class="flex items-start justify-between gap-3">
+    <div class="min-w-0 space-y-1">
+      <p class="text-muted text-sm font-semibold uppercase tracking-wide">
+        <%= atividade.tipo %>
+      </p>
+      <h3 class="text-primary text-base font-semibold"><%= atividade.titulo %></h3>
+      <p class="text-muted text-sm leading-relaxed"><%= atividade.descricao %></p>
+    </div>
+
+    <span class="<%= atividade.ativo? ? 'bg-surface-success text-success' : 'bg-surface-warning text-warning' %> rounded-full px-3 py-2 text-sm font-semibold whitespace-nowrap">
+      <%= atividade.ativo? ? 'Ativa' : 'Inativa' %>
+    </span>
+  </div>
+
+  <div class="mt-4 flex flex-wrap items-center gap-2 text-sm">
+    <span class="bg-surface rounded-full px-3 py-2 text-muted font-semibold">
+      <%= pluralize(atividade.perguntas.size, 'pergunta') %>
+    </span>
+    <span class="bg-surface rounded-full px-3 py-2 text-muted font-semibold">
+      <%= atividade.xp_base %> XP
+    </span>
+  </div>
+
+  <div class="border-subtle mt-4 flex flex-wrap gap-3 border-t pt-4">
+    <%= link_to edit_professor_atividade_path(atividade), class: "btn-secondary inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-semibold" do %>
+      <i class="fa-solid fa-pen" aria-hidden="true"></i>
+      Editar
+    <% end %>
+
+    <button type="button"
+            class="btn-warning inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-semibold"
+            data-confirm-modal-open
+            data-confirm-title="Excluir atividade?"
+            data-confirm-message="A atividade deixará de aparecer para os alunos."
+            data-confirm-action="<%= professor_atividade_path(atividade) %>"
+            data-confirm-method="delete"
+            data-confirm-button="Excluir atividade"
+            data-confirm-icon="trash"
+            aria-label="Excluir atividade <%= atividade.titulo %>">
+      <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+      Excluir
+    </button>
+  </div>
+</div>

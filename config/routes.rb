@@ -30,12 +30,16 @@ Rails.application.routes.draw do
   get  "notificacoes/contagem", to: "notificacoes#contagem", as: :notificacoes_contagem
 
   namespace :professor do
-    get "dashboard",        to: "dashboard#show",           as: :dashboard
+    get "dashboard", to: "dashboard#show", as: :dashboard
+    resources :atividades, only: %i[edit update destroy]
     resources :turmas, only: %i[show new create destroy] do
+      resources :atividades, only: %i[new create], controller: "atividades"
       resources :alunos, only: %i[show destroy], controller: "turma_alunos" do
         member do
           get :relatorio_ia
         end
+
+        resources :atividades, only: %i[new create], controller: "atividades"
       end
     end
     resources :recados, only: :create

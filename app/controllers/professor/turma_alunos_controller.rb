@@ -7,6 +7,7 @@ class Professor::TurmaAlunosController < ApplicationController
     @tentativas_semana = @aluno.tentativas.da_semana
     @xp_por_dia = @aluno.tentativas.da_semana.group_by_day(:concluida_em).sum(:xp_ganho)
     @missoes_por_tipo = @aluno.tentativas.da_semana.group(:tipo_missao).count
+    @atividades_individuais = Atividade.criadas_por(Current.user).where(escopo: "individual", turma: @turma, aluno: @aluno).order(updated_at: :desc)
   end
 
   def destroy

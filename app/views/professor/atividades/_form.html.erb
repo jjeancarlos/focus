@@ -1,0 +1,304 @@
+<% form_url = @atividade.persisted? ? professor_atividade_path(@atividade) : (@aluno.present? ? professor_turma_aluno_atividades_path(@turma, @aluno) : professor_turma_atividades_path(@turma)) %>
+<% form_method = @atividade.persisted? ? :patch : :post %>
+<% title_text = @aluno.present? ? "Atividade individual" : "Atividade da turma" %>
+<% context_text = @aluno.present? ? "#{@aluno.name} · #{@turma.nome}" : @turma.nome %>
+
+<div class="bg-app min-h-screen px-4 pt-8 pb-24">
+  <div class="mx-auto max-w-4xl space-y-6">
+    <div class="space-y-4">
+      <%= back_button_to(@aluno.present? ? professor_turma_aluno_path(@turma, @aluno) : professor_turma_path(@turma)) %>
+      <div>
+        <p class="text-muted text-sm font-semibold uppercase tracking-wide"><%= title_text %></p>
+        <h1 class="text-primary text-2xl font-bold"><%= @atividade.persisted? ? 'Editar atividade' : 'Criar atividade' %></h1>
+        <p class="text-muted mt-2 text-base leading-relaxed"><%= context_text %></p>
+      </div>
+    </div>
+
+    <% if @atividade.errors.any? %>
+      <div class="bg-surface-warning border-subtle text-warning rounded-2xl border px-4 py-4 text-base">
+        <p class="font-semibold">Quase lá! Revise os campos e tente novamente.</p>
+        <ul class="mt-2 space-y-1 text-sm leading-relaxed">
+          <% @atividade.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <%= form_with model: @atividade, url: form_url, method: form_method, local: true, class: "space-y-6", data: { atividade_form: true, atividade_tipo: @atividade.tipo } do |form| %>
+      <div class="bg-surface shadow-soft rounded-2xl p-6 space-y-4">
+        <div>
+          <p class="text-muted text-sm font-semibold uppercase tracking-wide">Tipo da missão</p>
+          <p class="text-muted mt-1 text-sm leading-relaxed">Escolha o formato da atividade antes de preencher as perguntas.</p>
+        </div>
+
+        <div class="grid gap-3 md:grid-cols-3" data-tipo-selector>
+          <% @available_tipo_options.each do |label, value, icon, description| %>
+            <% checked = @atividade.tipo == value %>
+            <div>
+              <input type="radio"
+                     name="atividade[tipo]"
+                     id="atividade_tipo_<%= value %>"
+                     value="<%= value %>"
+                     class="sr-only"
+                     <%= 'checked' if checked %>
+                     <%= 'disabled' unless @tipo_editavel %>
+                     data-atividade-tipo-option="true">
+              <label for="atividade_tipo_<%= value %>"
+                     class="bg-app border-subtle flex min-h-24 cursor-pointer items-start gap-3 rounded-2xl border p-4"
+                     data-atividade-tipo-card="true"
+                     data-atividade-tipo-value="<%= value %>">
+                <span class="bg-surface-muted text-accent flex h-12 w-12 items-center justify-center rounded-full text-xl shrink-0">
+                  <i class="<%= icon %>" aria-hidden="true"></i>
+                </span>
+                <span>
+                  <span class="text-primary block text-base font-semibold"><%= label %></span>
+                  <span class="text-secondary mt-1 block text-sm leading-relaxed"><%= description %></span>
+                </span>
+              </label>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="bg-surface shadow-soft rounded-2xl p-6 space-y-4">
+        <div class="grid gap-4 md:grid-cols-2">
+          <div class="md:col-span-2">
+            <%= form.label :titulo, 'Título da atividade', class: 'text-primary mb-2 block text-base font-semibold' %>
+            <%= form.text_field :titulo, class: 'form-input-theme w-full rounded-2xl px-4 py-3 text-base outline-none', placeholder: 'Ex.: Missão de leitura sobre amizade' %>
+          </div>
+
+          <div class="md:col-span-2">
+            <%= form.label :descricao, 'Descrição', class: 'text-primary mb-2 block text-base font-semibold' %>
+            <%= form.text_area :descricao, rows: 3, class: 'form-input-theme w-full resize-none rounded-2xl px-4 py-3 text-base outline-none', placeholder: 'Explique para o aluno o objetivo da missão.' %>
+          </div>
+
+          <div data-tipo-panel="leitura" class="md:col-span-2 <%= @atividade.tipo == 'leitura' ? '' : 'hidden' %>">
+            <%= form.label :conteudo, 'Texto da leitura', class: 'text-primary mb-2 block text-base font-semibold' %>
+            <%= form.text_area :conteudo, rows: 6, class: 'form-input-theme w-full resize-none rounded-2xl px-4 py-3 text-base leading-relaxed outline-none', placeholder: 'Escreva o texto que o aluno vai ler antes das perguntas.' %>
+          </div>
+
+          <div>
+            <%= form.label :xp_base, 'XP base', class: 'text-primary mb-2 block text-base font-semibold' %>
+            <%= form.number_field :xp_base, min: 0, class: 'form-input-theme w-full rounded-2xl px-4 py-3 text-base outline-none' %>
+          </div>
+
+          <div class="flex items-end">
+            <label class="bg-app border-subtle flex min-h-12 w-full items-center gap-3 rounded-2xl border px-4 py-3 cursor-pointer">
+              <%= form.check_box :ativo %>
+              <span>
+                <span class="text-primary block text-base font-semibold">Atividade ativa</span>
+                <span class="text-muted block text-sm">Ela ficará disponível para os alunos assim que for salva.</span>
+              </span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-surface shadow-soft rounded-2xl p-6 space-y-4" data-question-builder>
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p class="text-primary text-lg font-semibold">Perguntas</p>
+            <p class="text-muted text-sm leading-relaxed">Adicione pelo menos uma pergunta para a atividade.</p>
+          </div>
+          <button type="button" class="btn-primary inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-semibold" data-add-question>
+            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+            Adicionar pergunta
+          </button>
+        </div>
+
+        <div class="space-y-4" data-question-list>
+          <% @perguntas_form_data.each_with_index do |pergunta, index| %>
+            <div class="bg-app border-subtle rounded-2xl border p-4 space-y-4" data-question-item data-question-index="<%= index %>">
+              <div class="flex items-center justify-between gap-3">
+                <p class="text-primary text-base font-semibold">Pergunta <span data-question-number><%= index + 1 %></span></p>
+                <button type="button" class="btn-secondary inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-semibold" data-remove-question>
+                  <i class="fa-solid fa-minus" aria-hidden="true"></i>
+                  Remover
+                </button>
+              </div>
+
+              <input type="hidden" name="atividade[perguntas_form][<%= index %>][id]" value="<%= pergunta['id'] %>">
+
+              <div>
+                <label class="text-primary mb-2 block text-base font-semibold">Enunciado</label>
+                <textarea name="atividade[perguntas_form][<%= index %>][enunciado]" rows="3" class="form-input-theme w-full resize-none rounded-2xl px-4 py-3 text-base outline-none" placeholder="Escreva a pergunta ou instrução."><%= pergunta['enunciado'] %></textarea>
+              </div>
+
+              <div data-question-fields="leitura" class="space-y-4 <%= @atividade.tipo.in?(['leitura', 'foco']) ? '' : 'hidden' %>">
+                <div data-question-fields="foco" class="<%= @atividade.tipo == 'foco' ? '' : 'hidden' %>">
+                  <label class="text-primary mb-2 block text-base font-semibold">Imagem da pergunta</label>
+                  <input type="text" name="atividade[perguntas_form][<%= index %>][imagem_url]" value="<%= pergunta['imagem_url'] %>" class="form-input-theme w-full rounded-2xl px-4 py-3 text-base outline-none" placeholder="Ex.: https://exemplo.com/imagem.png ou foco.jpg">
+                </div>
+
+                <div class="grid gap-3 md:grid-cols-2">
+                  <% Array(pergunta['opcoes']).each_with_index do |opcao, option_index| %>
+                    <div>
+                      <label class="text-primary mb-2 block text-sm font-semibold">Opção <%= ('A'.ord + option_index).chr %></label>
+                      <input type="text" name="atividade[perguntas_form][<%= index %>][opcoes][]" value="<%= opcao %>" class="form-input-theme w-full rounded-2xl px-4 py-3 text-base outline-none" placeholder="Texto da opção">
+                    </div>
+                  <% end %>
+                </div>
+
+                <div>
+                  <label class="text-primary mb-2 block text-base font-semibold">Alternativa correta</label>
+                  <select name="atividade[perguntas_form][<%= index %>][correta_index]" class="form-input-theme w-full rounded-2xl px-4 py-3 text-base outline-none">
+                    <% [['Opção A', 0], ['Opção B', 1], ['Opção C', 2], ['Opção D', 3]].each do |option_label, option_value| %>
+                      <option value="<%= option_value %>" <%= 'selected' if pergunta['correta_index'].to_i == option_value %>><%= option_label %></option>
+                    <% end %>
+                  </select>
+                </div>
+              </div>
+
+              <div data-question-fields="desafio" class="<%= @atividade.tipo == 'desafio' ? '' : 'hidden' %>">
+                <label class="text-primary mb-2 block text-base font-semibold">Palavras na ordem correta</label>
+                <input type="text" name="atividade[perguntas_form][<%= index %>][palavras_texto]" value="<%= pergunta['palavras_texto'] %>" class="form-input-theme w-full rounded-2xl px-4 py-3 text-base outline-none" placeholder="Ex.: eu, gosto, de, ler">
+                <p class="text-muted mt-2 text-sm leading-relaxed">Separe as palavras por vírgula. O aluno verá as palavras embaralhadas na missão.</p>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-3 sm:flex-row sm:justify-end">
+        <%= link_to 'Cancelar', (@aluno.present? ? professor_turma_aluno_path(@turma, @aluno) : professor_turma_path(@turma)), class: 'btn-secondary inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 text-base font-semibold' %>
+        <%= form.submit(@atividade.persisted? ? 'Salvar atividade' : 'Criar atividade', class: 'btn-primary min-h-12 rounded-full px-6 py-3 text-base font-semibold cursor-pointer') %>
+      </div>
+
+      <template data-question-template="leitura">
+        <div class="bg-app border-subtle rounded-2xl border p-4 space-y-4" data-question-item data-question-index="__INDEX__">
+          <div class="flex items-center justify-between gap-3">
+            <p class="text-primary text-base font-semibold">Pergunta <span data-question-number>__NUMBER__</span></p>
+            <button type="button" class="btn-secondary inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-semibold" data-remove-question>
+              <i class="fa-solid fa-minus" aria-hidden="true"></i>
+              Remover
+            </button>
+          </div>
+
+          <input type="hidden" name="atividade[perguntas_form][__INDEX__][id]" value="">
+
+          <div>
+            <label class="text-primary mb-2 block text-base font-semibold">Enunciado</label>
+            <textarea name="atividade[perguntas_form][__INDEX__][enunciado]" rows="3" class="form-input-theme w-full resize-none rounded-2xl px-4 py-3 text-base outline-none" placeholder="Escreva a pergunta ou instrução."></textarea>
+          </div>
+
+          <div data-question-fields="leitura" class="space-y-4">
+            <div data-question-fields="foco" class="hidden">
+              <label class="text-primary mb-2 block text-base font-semibold">Imagem da pergunta</label>
+              <input type="text" name="atividade[perguntas_form][__INDEX__][imagem_url]" value="" class="form-input-theme w-full rounded-2xl px-4 py-3 text-base outline-none" placeholder="Ex.: https://exemplo.com/imagem.png ou foco.jpg">
+            </div>
+
+            <div class="grid gap-3 md:grid-cols-2">
+              <% 4.times do |option_index| %>
+                <div>
+                  <label class="text-primary mb-2 block text-sm font-semibold">Opção <%= ('A'.ord + option_index).chr %></label>
+                  <input type="text" name="atividade[perguntas_form][__INDEX__][opcoes][]" value="" class="form-input-theme w-full rounded-2xl px-4 py-3 text-base outline-none" placeholder="Texto da opção">
+                </div>
+              <% end %>
+            </div>
+
+            <div>
+              <label class="text-primary mb-2 block text-base font-semibold">Alternativa correta</label>
+              <select name="atividade[perguntas_form][__INDEX__][correta_index]" class="form-input-theme w-full rounded-2xl px-4 py-3 text-base outline-none">
+                <option value="0">Opção A</option>
+                <option value="1">Opção B</option>
+                <option value="2">Opção C</option>
+                <option value="3">Opção D</option>
+              </select>
+            </div>
+          </div>
+
+          <div data-question-fields="desafio" class="hidden">
+            <label class="text-primary mb-2 block text-base font-semibold">Palavras na ordem correta</label>
+            <input type="text" name="atividade[perguntas_form][__INDEX__][palavras_texto]" value="" class="form-input-theme w-full rounded-2xl px-4 py-3 text-base outline-none" placeholder="Ex.: eu, gosto, de, ler">
+            <p class="text-muted mt-2 text-sm leading-relaxed">Separe as palavras por vírgula. O aluno verá as palavras embaralhadas na missão.</p>
+          </div>
+        </div>
+      </template>
+
+      <template data-question-template="foco">
+        <div class="bg-app border-subtle rounded-2xl border p-4 space-y-4" data-question-item data-question-index="__INDEX__">
+          <div class="flex items-center justify-between gap-3">
+            <p class="text-primary text-base font-semibold">Pergunta <span data-question-number>__NUMBER__</span></p>
+            <button type="button" class="btn-secondary inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-semibold" data-remove-question>
+              <i class="fa-solid fa-minus" aria-hidden="true"></i>
+              Remover
+            </button>
+          </div>
+
+          <input type="hidden" name="atividade[perguntas_form][__INDEX__][id]" value="">
+
+          <div>
+            <label class="text-primary mb-2 block text-base font-semibold">Enunciado</label>
+            <textarea name="atividade[perguntas_form][__INDEX__][enunciado]" rows="3" class="form-input-theme w-full resize-none rounded-2xl px-4 py-3 text-base outline-none" placeholder="Escreva a pergunta ou instrução."></textarea>
+          </div>
+
+          <div data-question-fields="leitura" class="space-y-4">
+            <div data-question-fields="foco">
+              <label class="text-primary mb-2 block text-base font-semibold">Imagem da pergunta</label>
+              <input type="text" name="atividade[perguntas_form][__INDEX__][imagem_url]" value="" class="form-input-theme w-full rounded-2xl px-4 py-3 text-base outline-none" placeholder="Ex.: https://exemplo.com/imagem.png ou foco.jpg">
+            </div>
+
+            <div class="grid gap-3 md:grid-cols-2">
+              <% 4.times do |option_index| %>
+                <div>
+                  <label class="text-primary mb-2 block text-sm font-semibold">Opção <%= ('A'.ord + option_index).chr %></label>
+                  <input type="text" name="atividade[perguntas_form][__INDEX__][opcoes][]" value="" class="form-input-theme w-full rounded-2xl px-4 py-3 text-base outline-none" placeholder="Texto da opção">
+                </div>
+              <% end %>
+            </div>
+
+            <div>
+              <label class="text-primary mb-2 block text-base font-semibold">Alternativa correta</label>
+              <select name="atividade[perguntas_form][__INDEX__][correta_index]" class="form-input-theme w-full rounded-2xl px-4 py-3 text-base outline-none">
+                <option value="0">Opção A</option>
+                <option value="1">Opção B</option>
+                <option value="2">Opção C</option>
+                <option value="3">Opção D</option>
+              </select>
+            </div>
+          </div>
+
+          <div data-question-fields="desafio" class="hidden">
+            <label class="text-primary mb-2 block text-base font-semibold">Palavras na ordem correta</label>
+            <input type="text" name="atividade[perguntas_form][__INDEX__][palavras_texto]" value="" class="form-input-theme w-full rounded-2xl px-4 py-3 text-base outline-none" placeholder="Ex.: eu, gosto, de, ler">
+          </div>
+        </div>
+      </template>
+
+      <template data-question-template="desafio">
+        <div class="bg-app border-subtle rounded-2xl border p-4 space-y-4" data-question-item data-question-index="__INDEX__">
+          <div class="flex items-center justify-between gap-3">
+            <p class="text-primary text-base font-semibold">Pergunta <span data-question-number>__NUMBER__</span></p>
+            <button type="button" class="btn-secondary inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-semibold" data-remove-question>
+              <i class="fa-solid fa-minus" aria-hidden="true"></i>
+              Remover
+            </button>
+          </div>
+
+          <input type="hidden" name="atividade[perguntas_form][__INDEX__][id]" value="">
+
+          <div>
+            <label class="text-primary mb-2 block text-base font-semibold">Enunciado</label>
+            <textarea name="atividade[perguntas_form][__INDEX__][enunciado]" rows="3" class="form-input-theme w-full resize-none rounded-2xl px-4 py-3 text-base outline-none" placeholder="Escreva a pergunta ou instrução."></textarea>
+          </div>
+
+          <div data-question-fields="leitura" class="hidden space-y-4">
+            <div data-question-fields="foco" class="hidden">
+              <label class="text-primary mb-2 block text-base font-semibold">Imagem da pergunta</label>
+              <input type="text" name="atividade[perguntas_form][__INDEX__][imagem_url]" value="" class="form-input-theme w-full rounded-2xl px-4 py-3 text-base outline-none">
+            </div>
+          </div>
+
+          <div data-question-fields="desafio">
+            <label class="text-primary mb-2 block text-base font-semibold">Palavras na ordem correta</label>
+            <input type="text" name="atividade[perguntas_form][__INDEX__][palavras_texto]" value="" class="form-input-theme w-full rounded-2xl px-4 py-3 text-base outline-none" placeholder="Ex.: eu, gosto, de, ler">
+            <p class="text-muted mt-2 text-sm leading-relaxed">Separe as palavras por vírgula. O aluno verá as palavras embaralhadas na missão.</p>
+          </div>
+        </div>
+      </template>
+    <% end %>
+  </div>
+
+  <%= render 'layouts/confirm_modal' %>
+</div>
